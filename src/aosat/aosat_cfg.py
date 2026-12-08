@@ -145,8 +145,8 @@ def configure(setupfile):
     The most simple example is a call like
 
 
-    >>> configure(None)
-    OrderedDict([('...
+    >>> list(configure(None).items())[:2]
+    [('an_lambda', 1e-06), ('ppm', 10.0)]
 
 
     When reading a configuration file, these files should have the format of
@@ -165,8 +165,8 @@ def configure(setupfile):
 
     >>> import os
     >>> repdict = configure(os.path.join(os.path.dirname(os.path.abspath(__file__)),'examples','example_report.py'))
-    >>> repdict
-    OrderedDict([('...
+    >>> repdict['seeing']
+    0.43
     >>> repdict['aosat_loglevel']
     'INFO'
 
@@ -205,8 +205,8 @@ def repString(repdict,prefix = ''):
     -------
     >>> import os
     >>> repdict = configure(os.path.join(os.path.dirname(os.path.abspath(__file__)),'examples','example_report.py'))
-    >>> print(repString(repdict))
-               an_lambda : 1e-06...
+    >>> print(repString(repdict).splitlines()[0].strip())
+    an_lambda : 1e-06
 
 
     """

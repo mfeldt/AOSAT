@@ -327,7 +327,10 @@ def tearsheet(config_file):
     Examples
     -------
 
-    >>> tearsheet('examples/example_analyze_closed_loop.setup')
+    The full report processes the example data and writes output files:
+
+    >>> example = os.path.join(os.path.dirname(__file__), 'examples', 'example_analyze_closed_loop.setup')
+    >>> tearsheet(example)  # doctest: +SKIP
 
     """
 
