@@ -5,6 +5,7 @@ from aosat._array import np
 from aosat import util
 from aosat import analyze
 from aosat import aosat_cfg
+from aosat.analyzers_.sps_analyzer import powerSpectrum
 import os
 
 from astropy import units
@@ -14,6 +15,20 @@ from astropy.io import fits as pyfits
 import numpy.polynomial.polynomial as poly
 
 import pdb
+
+@pytest.mark.parametrize("mask_scale", [None, 0.5])
+def test_power_spectrum(mask_scale):
+    frame = np.zeros((4, 4))
+    frame[0, 0] = 1
+    mask = None if mask_scale is None else np.full(frame.shape, mask_scale)
+    spectrum, radial_index = powerSpectrum(frame, mask=mask)
+    expected = (1 if mask_scale is None else mask_scale**2) / 16
+    numpy.testing.assert_allclose(util.ensure_numpy(spectrum), [expected, expected])
+
+    repeated, reused_index = powerSpectrum(frame, mask=mask, radialIndex=radial_index)
+    assert reused_index is radial_index
+    numpy.testing.assert_allclose(util.ensure_numpy(repeated), [expected, expected])
+
 
 def test_setup_uses_zernike_basis_helper(monkeypatch):
     monkeypatch.setattr(analyze.pyfits, "getdata", lambda path: numpy.ones((4, 4)))

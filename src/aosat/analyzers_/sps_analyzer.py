@@ -23,7 +23,7 @@ def powerSpectrum(ps,mask=None,radialIndex=None):
         fftArray       = np.fft.fftshift(np.fft.fft2(ps,norm='ortho'))
     else:
         fftArray       = np.fft.fftshift(np.fft.fft2(ps*mask,norm='ortho'))
-    fftArray       = (fftArray * np.conj(fftArray)).astype(np.float)
+    fftArray       = np.real(fftArray * np.conj(fftArray)).astype(float)
 
     outArray       = np.arange(nWaveNumber)*1.0
     if radialIndex is None:
