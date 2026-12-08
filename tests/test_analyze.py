@@ -1,5 +1,6 @@
 import pytest, math
 import aosat
+import numpy
 from aosat._array import np
 from aosat import util
 from aosat import analyze
@@ -13,6 +14,22 @@ from astropy.io import fits as pyfits
 import numpy.polynomial.polynomial as poly
 
 import pdb
+
+def test_setup_uses_zernike_basis_helper(monkeypatch):
+    monkeypatch.setattr(analyze.pyfits, "getdata", lambda path: numpy.ones((4, 4)))
+    monkeypatch.setitem(aosat_cfg.CFG_SETTINGS, "zterms", 2)
+    original = util.zernike_basis
+    calls = []
+
+    def basis(nterms, npix, aperture):
+        calls.append((nterms, npix, aperture.shape))
+        return original(nterms, npix, aperture)
+
+    monkeypatch.setattr(util, "zernike_basis", basis)
+    sd = analyze.setup()
+    assert calls == [(2, 4, (4, 4))]
+    assert sd['zernike_basis'].shape == (2, 4, 4)
+
 
 def test_psf_analyze_strehl():
     bdir = os.path.join(os.path.dirname(os.path.abspath(aosat.__file__)),'examples')

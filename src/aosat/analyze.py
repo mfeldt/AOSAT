@@ -12,7 +12,6 @@ from aosat import aosat_cfg
 from aosat import frameserver
 from aosat import util
 from scipy import ndimage
-from poppy import zernike
 
 import pdb
 import matplotlib.pyplot as plt
@@ -142,9 +141,8 @@ def setup():
     setup_dict['wtrk']          = np.where((setup_dict['tel_mirror'] != 0 ) * ((x-x.astype(int)) ==0) * ((y-y.astype(int))==0))
 
     logger.info("Making Modal basis with %s terms ..." % aosat_cfg.CFG_SETTINGS['zterms'])
-    #setup_dict['zernike_basis'] = zernike.zernike_basis(nterms=aosat_cfg.CFG_SETTINGS['zterms'],npix=int(setup_dict['pupildiam']))
-    mreg = slice (int(setup_dict['sdim']/2-setup_dict['pupildiam']/2),int(setup_dict['sdim']/2+setup_dict['pupildiam']/2))
-    setup_dict['zernike_basis'] = np.array(zernike.arbitrary_basis(util.ensure_numpy(setup_dict['tel_mirror'][mreg,mreg]),nterms=aosat_cfg.CFG_SETTINGS['zterms'],outside=0.0))
+    setup_dict['zernike_basis'] = util.zernike_basis(
+        aosat_cfg.CFG_SETTINGS['zterms'], setup_dict['pupildiam'], setup_dict['tel_mirror'])
     return(setup_dict)
 
 def sizeTearsheetLabels(f):

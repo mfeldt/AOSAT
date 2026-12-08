@@ -1,5 +1,6 @@
 from aosat._array import np
 
+import numpy
 
 from poppy import zernike
 from skimage import morphology
@@ -217,8 +218,15 @@ def zernike_basis(nterms,npix,tel_mirror):
         tm = tel_mirror[int(tms/2-npix/2):int(tms/2+npix/2),int(tms/2-npix/2):int(tms/2+npix/2)]
     else:
         logger.error("Aperture (tel_mirror) must be supplied!")
-    #zbase = zernike.zernike_basis(nterms=nterms,npix=npix,aperture=tm)
-    zbase = np.array(zernike.arbitrary_basis(ensure_numpy(tm),nterms=nterms,outside=0.0))
+    poppy_np = getattr(zernike, 'xp', numpy)
+    if poppy_np is numpy:
+        aperture = ensure_numpy(tm)
+    else:
+        aperture = poppy_np.asarray(tm)
+    zbase = zernike.arbitrary_basis(aperture,nterms=nterms,outside=0.0)
+    if np is numpy and poppy_np is not numpy:
+        zbase = poppy_np.asnumpy(zbase)
+    zbase = np.asarray(zbase)
     return(zbase)
 
 
