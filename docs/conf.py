@@ -86,7 +86,7 @@ master_doc = 'index'
 
 # General information about the project.
 project = u'aosat'
-copyright = u'2019,2020 Max Planck Institute for Astronomy'
+copyright = u'2019-2027 Max Planck Institute for Astronomy'
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
