@@ -2,16 +2,7 @@
 
 import re,os,glob, errno
 
-import sys
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
+from aosat._array import np
 
 from astropy import units
 from astropy.io import fits as pyfits

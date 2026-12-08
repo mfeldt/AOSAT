@@ -1,16 +1,6 @@
 import os
-import sys
 
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
-
+from aosat._array import np
 
 import scipy
 from astropy import units
@@ -19,12 +9,10 @@ import pandas as pd
 import copy
 
 from aosat import aosat_cfg
-from aosat import fftx
 from aosat import frameserver
 from aosat import util
 from scipy import ndimage
 from poppy import zernike
-from importlib import reload
 
 import pdb
 import matplotlib.pyplot as plt
@@ -142,9 +130,6 @@ def setup():
     setup_dict['fragmask']      = np.array(ndimage.label(util.ensure_numpy(setup_dict['tel_mirror'])>1e-6)[0])
 
     logger.debug("Found %s independent pupil fragments." % np.max(setup_dict['fragmask']))
-    logger.info("Setting up FFTs...")
-    setup_dict['fft_plan']      = fftx.FFTmakeplan(setup_dict['tel_mirror'])
-    setup_dict['fft_out']       = fftx.FFTmakeout(setup_dict['tel_mirror'])
     setup_dict['cfg']           = aosat_cfg.CFG_SETTINGS
     setup_dict['ppm']           = aosat_cfg.CFG_SETTINGS['ppm'] # pix per metre
     setup_dict['aspp']          = aosat_cfg.CFG_SETTINGS['ppm']*3600/(np.pi/180.0)/setup_dict['sdim'] *aosat_cfg.CFG_SETTINGS['an_lambda'] # arc sec per pix
@@ -356,8 +341,6 @@ def tearsheet(config_file):
     aosat_cfg.configureLogging(aosat_cfg.CFG_SETTINGS)
     logger.debug("\n"+aosat_cfg.repString(aosat_cfg.CFG_SETTINGS))
     logger.debug("\n"+aosat_cfg.repString(aosat_cfg.LOG_SETTINGS))
-
-    reload(fftx)
 
     ##
     ## set up analysis

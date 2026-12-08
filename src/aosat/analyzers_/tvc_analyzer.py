@@ -2,18 +2,7 @@
 
 import os
 
-import sys
-
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
-
+from aosat._array import np
 
 
 import scipy
@@ -23,7 +12,6 @@ import pandas as pd
 import copy
 
 from aosat import aosat_cfg
-from aosat import fftx
 from aosat import frameserver
 from aosat import util
 from aosat import analyze
@@ -124,12 +112,10 @@ class tvc_analyzer():
         in_field  = self.sd['tel_mirror']*np.exp(1j*frame)
         #this_strehl   = np.exp(-1*np.std(frame[self.sd['wnz']])**2) ## remember: Frames are in radians!
         #logger.debug("Found Strehl ratio: %s" % this_strehl)
-        frame_dev = fftx.FFTprepare(in_field- self.sd['tel_mirror']*int(self.ctype=='icor'))
-        fftframe  = fftx.FFTshift(fftx.FFTforward(self.sd['fft_plan'],self.sd['fft_out'],frame_dev))
+        fftframe  = np.fft.fftshift(np.fft.fft2(in_field- self.sd['tel_mirror']*int(self.ctype=='icor')))
         psf       = np.abs(fftframe)**2
         if self.ctype =='icor':
-            frame_dev2 = fftx.FFTprepare(in_field)
-            fftframe2  = fftx.FFTshift(fftx.FFTforward(self.sd['fft_plan'],self.sd['fft_out'],frame_dev2))
+            fftframe2  = np.fft.fftshift(np.fft.fft2(in_field))
             psf2       = np.abs(fftframe2)**2
 
         if self.variance == (0,None,None):

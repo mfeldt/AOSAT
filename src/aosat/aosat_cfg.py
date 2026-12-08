@@ -19,7 +19,6 @@ fpars = collections.OrderedDict([('an_lambda',     1e-6),  # analysis wavelength
                                  ('rm_glob_pist',True),    # remove global poston
                                  ('aosat_logfile',   'aosat.log'),  # log file
                                  ('aosat_loglevel',  'DEBUG'),      # log level
-                                 ('aosat_fft_forcenumpy',  True),   # force usage of numpy FFTs
                                  ('setup_path','.'),                # path to setup file
                                  ('pupilmask',os.path.join(os.path.dirname(__file__),'examples/ExampleAnalyze/yao_pupil.fits')),
         ])

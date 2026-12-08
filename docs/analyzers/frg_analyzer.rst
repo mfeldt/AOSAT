@@ -104,7 +104,7 @@ Resulting properties
   :attr:`~aosat.analyzers_.frg_analyzer.frg_analyzer.tile`; float; Fractional tile above which the analyzer looks for the worst piston frame in the sequence.
 
 
-Note that currently 2D array can be either numpy or a cupy NDarray, depending on whether CUDA support is used or not. When feeding those to other libraries, such as matplotlib, you are advised to use `aosat.util.ensure_numpy(array)`.
+Note that 2D arrays are NumPy arrays when CuPy is not installed and CuPy arrays when it is installed. When feeding them to other libraries, such as matplotlib, use `aosat.util.ensure_numpy(array)`.
 
 
 

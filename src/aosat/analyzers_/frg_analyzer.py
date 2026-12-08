@@ -3,17 +3,7 @@
 import os
 
 
-import sys
-
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
+from aosat._array import np
 
 
 import scipy
@@ -23,7 +13,6 @@ import pandas as pd
 import copy
 
 from aosat import aosat_cfg
-from aosat import fftx
 from aosat import frameserver
 from aosat import util
 from aosat import analyze

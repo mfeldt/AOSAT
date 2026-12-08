@@ -2,17 +2,7 @@
 
 import os
 
-import sys
-
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
+from aosat._array import np
 
 
 import scipy
@@ -22,7 +12,6 @@ import pandas as pd
 import copy
 
 from aosat import aosat_cfg
-from aosat import fftx
 from aosat import frameserver
 from aosat import util
 from scipy import ndimage
@@ -102,8 +91,7 @@ class psf_analyzer():
 
     def feed_frame(self,frame,nframes):
         in_field  = self.sd['tel_mirror']*np.exp(1j*frame)
-        frame_dev = fftx.FFTprepare(in_field)
-        fftframe  = fftx.FFTshift(fftx.FFTforward(self.sd['fft_plan'],self.sd['fft_out'],frame_dev))
+        fftframe  = np.fft.fftshift(np.fft.fft2(in_field))
         psf       = np.abs(fftframe)**2
         if self.ffed == 0:
             logger.debug("Initializing variables...")
@@ -219,8 +207,7 @@ class psf_analyzer():
 
 
     def finalize(self):
-        frame_dev = fftx.FFTprepare(self.sd['tel_mirror']*np.exp(1j*0.0))
-        fftframe  = fftx.FFTshift(fftx.FFTforward(self.sd['fft_plan'],self.sd['fft_out'],frame_dev))
+        fftframe  = np.fft.fftshift(np.fft.fft2(self.sd['tel_mirror']*np.exp(1j*0.0)))
         psf_ref   = np.abs(fftframe)**2
         logger.debug("Max of reference PSF: %s" % np.max(psf_ref))
         logger.debug("Max of measured PSF:  %s" % np.max(self.psf))

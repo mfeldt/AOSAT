@@ -8,7 +8,6 @@ startskip       = 0                      # frames to skip before evaluation star
 an_lambda       = 3.0e-6                 # analysis wavelength in metres
 L0              = 25.0                   # outer scale in m
 pupilmask       = 'frag_pupil.fits' # relative to this file!
-aosat_fft_forcenumpy = True
 ts_basefilename = 'ts_test'
 ts_title        = 'Example TS'
 aosat_loglevel  = "DEBUG"
