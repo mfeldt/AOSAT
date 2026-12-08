@@ -1,3 +1,4 @@
+import doctest
 import pytest, math
 import numpy
 from aosat._array import np
@@ -7,6 +8,12 @@ import os
 
 from astropy import units
 import pdb
+
+def test_util_doctests():
+    result = doctest.testmod(util, optionflags=doctest.ELLIPSIS)
+    assert result.failed == 0
+    assert result.attempted > 0
+
 
 def test_rv():
     a=np.random.randn(100)
