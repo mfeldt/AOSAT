@@ -146,10 +146,10 @@ class frg_analyzer():
         for i in range(np.max(self.sd['fragmask']).item()):
             self.piston[i]  = self.pistont[:,i].mean()/2/np.pi*self.sd['cfg']['an_lambda']*1e9 # nano metres
             self.dpiston[i] = self.pistont[:,i].std()/2/np.pi*self.sd['cfg']['an_lambda']*1e9 # nano metres
-            self.ttx[i]     = self.ttxt[i].mean()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
-            self.dttx[i]    = self.ttxt[i].std()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
-            self.tty[i]     = self.ttyt[i].mean()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
-            self.dtty[i]    = self.ttyt[i].std()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
+            self.ttx[i]     = self.ttxt[:,i].mean()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
+            self.dttx[i]    = self.ttxt[:,i].std()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
+            self.tty[i]     = self.ttyt[:,i].mean()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
+            self.dtty[i]    = self.ttyt[:,i].std()/2/np.pi*self.sd['cfg']['an_lambda']/np.pi*180*3600*1000 # milli arc sec
 
         self.tile = tile
         npist = len(self.pistont[:,0])
