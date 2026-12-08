@@ -78,7 +78,7 @@ Or, you could look at individual results by e.g doing
 .. code::
 
   >>> import matplotlib.pyplot as plt
-  >>> plt.plot(analyzers[0].pistont[:,0])
+  >>> plt.plot(analyzers[0].pistont[:,0]) # add .get() if using cupy and getting an error!
 
 To get the behaviour of the piston of the 0th pupil fragment. What kind of data
 is made available by individual analyzers can be looked up in the respective
