@@ -1,21 +1,19 @@
+import doctest
 import pytest, math
+import numpy
+from aosat._array import np
 from aosat import util
 from aosat import aosat_cfg
-import os, sys
-
-
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
+import os
 
 from astropy import units
 import pdb
+
+def test_util_doctests():
+    result = doctest.testmod(util, optionflags=doctest.ELLIPSIS)
+    assert result.failed == 0
+    assert result.attempted > 0
+
 
 def test_rv():
     a=np.random.randn(100)
@@ -34,6 +32,47 @@ def test_zernike():
     s = np.array([zb[i]*i/1e1 for i in range(10)]).sum(axis=0)
     v=util.basis_expand(s,zb,tm)
     assert not any(np.abs(v-np.arange(10)/1e1)>3e-3)
+
+
+@pytest.mark.parametrize("aosat_gpu", [False, True])
+@pytest.mark.parametrize("poppy_backend", ["numpy", "cupy", "legacy"])
+def test_zernike_basis_backend_conversion(monkeypatch, aosat_gpu, poppy_backend):
+    class DeviceArray(numpy.ndarray):
+        __module__ = "cupy"
+
+    class DeviceBackend:
+        @staticmethod
+        def asarray(value):
+            return numpy.asarray(value).view(DeviceArray)
+
+        @staticmethod
+        def asnumpy(value):
+            return numpy.asarray(value)
+
+    device = DeviceBackend()
+    monkeypatch.setattr(util, "np", device if aosat_gpu else numpy)
+    if poppy_backend == "legacy":
+        monkeypatch.delattr(util.zernike, "xp", raising=False)
+    else:
+        monkeypatch.setattr(util.zernike, "xp",
+                            device if poppy_backend == "cupy" else numpy,
+                            raising=False)
+
+    def arbitrary_basis(aperture, nterms, outside):
+        assert isinstance(aperture, DeviceArray) == (poppy_backend == "cupy")
+        numpy.testing.assert_array_equal(aperture, numpy.arange(36).reshape(6, 6)[1:5, 1:5])
+        assert (nterms, outside) == (2, 0.0)
+        basis = numpy.stack([numpy.asarray(aperture)] * nterms)
+        return device.asarray(basis) if poppy_backend == "cupy" else basis
+
+    monkeypatch.setattr(util.zernike, "arbitrary_basis", arbitrary_basis)
+    aperture = numpy.arange(36).reshape(6, 6)
+    if aosat_gpu:
+        aperture = device.asarray(aperture)
+    basis = util.zernike_basis(2, 4, aperture)
+    assert isinstance(basis, DeviceArray) == aosat_gpu
+    numpy.testing.assert_array_equal(basis[0], numpy.arange(36).reshape(6, 6)[1:5, 1:5])
+
 
 def test_apodize():
     mask=np.zeros((5,5))

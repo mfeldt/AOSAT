@@ -161,7 +161,6 @@ imports you need.
   python
 
   from aosat import aosat_cfg
-  from aosat import fftx
   from aosat import frameserver
   from aosat import util
 
@@ -174,14 +173,14 @@ internal analyzers:
 .. code-block::
   python
 
-  from pip._internal.utils.misc import get_installed_distributions
-  if any(["cupy" in str(f) for f in get_installed_distributions()]):
+  from importlib.util import find_spec
+  if find_spec("cupy") is not None:
       import cupy as np
   else:
       import numpy as np
 
-This way, your statements like :command:`np.mean` will always work, whether there's
-CUDA support or not. If you use arrays returned by an external library, chances are it's
+This way, your statements like :command:`np.mean` will always work, whether CuPy is
+installed or not. If you use arrays returned by an external library, chances are it's
 a numpy array, so in order to ensure it get's transferred to the GPU if neede, use np.array:
 
 .. code-block::
@@ -189,11 +188,11 @@ a numpy array, so in order to ensure it get's transferred to the GPU if neede, u
 
   new_array = np.array(somelib.function(util.ensure_numpy(orig_array)))
 
-Here, ``orig_array`` and ``new_array`` are on the GPU if CUDA support is active,
+Here, ``orig_array`` and ``new_array`` are on the GPU if CuPy is installed,
 and the ``somelib.function()`` receives and returns numpy arrays. In case of
-no CUDA support, nothing is changed.
+no CuPy installation, nothing is changed.
 
 Note that calling ``util.ensure_numpy()`` and ``np.array()`` forces a sync, so
-a lot of these will slow down operation.  The goal of using CUDA is of course to
+a lot of these will slow down operation. The goal of using CuPy is of course to
 do *all* array operations on the GPU. if you rely heavily on external libraries,
-it might be better to not use CUDA support.
+it might be better not to install CuPy.

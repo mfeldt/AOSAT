@@ -1,16 +1,6 @@
 import os
-import sys
 
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
-
+from aosat._array import np
 
 import scipy
 from astropy import units
@@ -19,12 +9,9 @@ import pandas as pd
 import copy
 
 from aosat import aosat_cfg
-from aosat import fftx
 from aosat import frameserver
 from aosat import util
 from scipy import ndimage
-from poppy import zernike
-from importlib import reload
 
 import pdb
 import matplotlib.pyplot as plt
@@ -142,9 +129,6 @@ def setup():
     setup_dict['fragmask']      = np.array(ndimage.label(util.ensure_numpy(setup_dict['tel_mirror'])>1e-6)[0])
 
     logger.debug("Found %s independent pupil fragments." % np.max(setup_dict['fragmask']))
-    logger.info("Setting up FFTs...")
-    setup_dict['fft_plan']      = fftx.FFTmakeplan(setup_dict['tel_mirror'])
-    setup_dict['fft_out']       = fftx.FFTmakeout(setup_dict['tel_mirror'])
     setup_dict['cfg']           = aosat_cfg.CFG_SETTINGS
     setup_dict['ppm']           = aosat_cfg.CFG_SETTINGS['ppm'] # pix per metre
     setup_dict['aspp']          = aosat_cfg.CFG_SETTINGS['ppm']*3600/(np.pi/180.0)/setup_dict['sdim'] *aosat_cfg.CFG_SETTINGS['an_lambda'] # arc sec per pix
@@ -157,9 +141,8 @@ def setup():
     setup_dict['wtrk']          = np.where((setup_dict['tel_mirror'] != 0 ) * ((x-x.astype(int)) ==0) * ((y-y.astype(int))==0))
 
     logger.info("Making Modal basis with %s terms ..." % aosat_cfg.CFG_SETTINGS['zterms'])
-    #setup_dict['zernike_basis'] = zernike.zernike_basis(nterms=aosat_cfg.CFG_SETTINGS['zterms'],npix=int(setup_dict['pupildiam']))
-    mreg = slice (int(setup_dict['sdim']/2-setup_dict['pupildiam']/2),int(setup_dict['sdim']/2+setup_dict['pupildiam']/2))
-    setup_dict['zernike_basis'] = np.array(zernike.arbitrary_basis(util.ensure_numpy(setup_dict['tel_mirror'][mreg,mreg]),nterms=aosat_cfg.CFG_SETTINGS['zterms'],outside=0.0))
+    setup_dict['zernike_basis'] = util.zernike_basis(
+        aosat_cfg.CFG_SETTINGS['zterms'], setup_dict['pupildiam'], setup_dict['tel_mirror'])
     return(setup_dict)
 
 def sizeTearsheetLabels(f):
@@ -344,7 +327,10 @@ def tearsheet(config_file):
     Examples
     -------
 
-    >>> tearsheet('examples/example_analyze_closed_loop.setup')
+    The full report processes the example data and writes output files:
+
+    >>> example = os.path.join(os.path.dirname(__file__), 'examples', 'example_analyze_closed_loop.setup')
+    >>> tearsheet(example)  # doctest: +SKIP
 
     """
 
@@ -356,8 +342,6 @@ def tearsheet(config_file):
     aosat_cfg.configureLogging(aosat_cfg.CFG_SETTINGS)
     logger.debug("\n"+aosat_cfg.repString(aosat_cfg.CFG_SETTINGS))
     logger.debug("\n"+aosat_cfg.repString(aosat_cfg.LOG_SETTINGS))
-
-    reload(fftx)
 
     ##
     ## set up analysis

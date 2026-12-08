@@ -18,7 +18,6 @@ astropy>=3.1.2
 poppy
 matplotlib
 pandas
-packaging
 statsmodels
 scikit-image
 statsmodels

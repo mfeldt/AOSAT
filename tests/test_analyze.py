@@ -1,20 +1,12 @@
 import pytest, math
 import aosat
+import numpy
+from aosat._array import np
 from aosat import util
 from aosat import analyze
 from aosat import aosat_cfg
-import os, sys
-
-
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
+from aosat.analyzers_.sps_analyzer import powerSpectrum
+import os
 
 from astropy import units
 from scipy import ndimage
@@ -23,6 +15,36 @@ from astropy.io import fits as pyfits
 import numpy.polynomial.polynomial as poly
 
 import pdb
+
+@pytest.mark.parametrize("mask_scale", [None, 0.5])
+def test_power_spectrum(mask_scale):
+    frame = np.zeros((4, 4))
+    frame[0, 0] = 1
+    mask = None if mask_scale is None else np.full(frame.shape, mask_scale)
+    spectrum, radial_index = powerSpectrum(frame, mask=mask)
+    expected = (1 if mask_scale is None else mask_scale**2) / 16
+    numpy.testing.assert_allclose(util.ensure_numpy(spectrum), [expected, expected])
+
+    repeated, reused_index = powerSpectrum(frame, mask=mask, radialIndex=radial_index)
+    assert reused_index is radial_index
+    numpy.testing.assert_allclose(util.ensure_numpy(repeated), [expected, expected])
+
+
+def test_setup_uses_zernike_basis_helper(monkeypatch):
+    monkeypatch.setattr(analyze.pyfits, "getdata", lambda path: numpy.ones((4, 4)))
+    monkeypatch.setitem(aosat_cfg.CFG_SETTINGS, "zterms", 2)
+    original = util.zernike_basis
+    calls = []
+
+    def basis(nterms, npix, aperture):
+        calls.append((nterms, npix, aperture.shape))
+        return original(nterms, npix, aperture)
+
+    monkeypatch.setattr(util, "zernike_basis", basis)
+    sd = analyze.setup()
+    assert calls == [(2, 4, (4, 4))]
+    assert sd['zernike_basis'].shape == (2, 4, 4)
+
 
 def test_psf_analyze_strehl():
     bdir = os.path.join(os.path.dirname(os.path.abspath(aosat.__file__)),'examples')

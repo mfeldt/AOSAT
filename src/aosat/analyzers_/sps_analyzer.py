@@ -1,25 +1,11 @@
 from aosat.analyzers_.dmy_analyzer import dmy_analyzer
 
 from aosat import aosat_cfg
-from aosat import fftx
 from aosat import frameserver
 from aosat import util
+from aosat._array import np
 
 from astropy import units
-
-
-import sys
-
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
-
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
-
 
 
 import matplotlib.pyplot as plt
@@ -37,7 +23,7 @@ def powerSpectrum(ps,mask=None,radialIndex=None):
         fftArray       = np.fft.fftshift(np.fft.fft2(ps,norm='ortho'))
     else:
         fftArray       = np.fft.fftshift(np.fft.fft2(ps*mask,norm='ortho'))
-    fftArray       = (fftArray * np.conj(fftArray)).astype(np.float)
+    fftArray       = np.real(fftArray * np.conj(fftArray)).astype(float)
 
     outArray       = np.arange(nWaveNumber)*1.0
     if radialIndex is None:

@@ -10,7 +10,7 @@ except DistributionNotFound:
 finally:
     del get_distribution, DistributionNotFound
 
-__all__ = ["aosat_cfg","fftx","frameserver","analyze","analyzers_"]
+__all__ = ["aosat_cfg","frameserver","analyze","analyzers_"]
 
 #import aosat_cfg
 
@@ -26,6 +26,5 @@ aosat_cfg.configureLogging(repdict)
 logger = logging.getLogger('aosat_logger')
 logger.debug('Completed configuring logger()!')
 
-from . import fftx
 from . import frameserver
 from . import analyze

@@ -1,14 +1,6 @@
-import sys
-if sys.version_info >= (3, 8):
-    from importlib.metadata import distributions as get_installed_distributions
-else:
-    import importlib_metadata.distributions as get_installed_distributions
+from aosat._array import np
 
-if any(["cupy" in f.metadata["Name"] for f in get_installed_distributions()]):
-    import cupy as np
-else:
-    import numpy as np
-
+import numpy
 
 from poppy import zernike
 from skimage import morphology
@@ -226,8 +218,15 @@ def zernike_basis(nterms,npix,tel_mirror):
         tm = tel_mirror[int(tms/2-npix/2):int(tms/2+npix/2),int(tms/2-npix/2):int(tms/2+npix/2)]
     else:
         logger.error("Aperture (tel_mirror) must be supplied!")
-    #zbase = zernike.zernike_basis(nterms=nterms,npix=npix,aperture=tm)
-    zbase = np.array(zernike.arbitrary_basis(ensure_numpy(tm),nterms=nterms,outside=0.0))
+    poppy_np = getattr(zernike, 'xp', numpy)
+    if poppy_np is numpy:
+        aperture = ensure_numpy(tm)
+    else:
+        aperture = poppy_np.asarray(tm)
+    zbase = zernike.arbitrary_basis(aperture,nterms=nterms,outside=0.0)
+    if np is numpy and poppy_np is not numpy:
+        zbase = poppy_np.asnumpy(zbase)
+    zbase = np.asarray(zbase)
     return(zbase)
 
 
@@ -304,14 +303,13 @@ def apodize_mask(inmask,steps=3):
 
     >>> mask = np.zeros((5,5))
     >>> mask[1:4,1:4] = 1.0
-    >>> ap=apodize_mask(mask,steps=1)
-    >>> ap
-    array([[0.        , 0.        , 0.        , 0.        , 0.        ],
-       [0.        , 0.06250295, 0.06250295, 0.06250295, 0.        ],
-       [0.        , 0.06250295, 1.        , 0.06250295, 0.        ],
-       [0.        , 0.06250295, 0.06250295, 0.06250295, 0.        ],
-       [0.        , 0.        , 0.        , 0.        , 0.        ]])
-
+    >>> ap = apodize_mask(mask, steps=1)
+    >>> expected = [[0, 0, 0, 0, 0],
+    ...             [0, 0.06250295, 0.06250295, 0.06250295, 0],
+    ...             [0, 0.06250295, 1, 0.06250295, 0],
+    ...             [0, 0.06250295, 0.06250295, 0.06250295, 0],
+    ...             [0, 0, 0, 0, 0]]
+    >>> numpy.testing.assert_allclose(ensure_numpy(ap), expected, rtol=0, atol=1e-8)
 
     """
     outmask = inmask * 1.0
