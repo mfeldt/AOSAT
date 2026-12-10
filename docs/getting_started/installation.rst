@@ -42,7 +42,7 @@ Installing while still in development
 .. code::
 
  $ cd AOSAT
- $ python setup.py install
+ $ python -m pip install .
 
 
 That's it, python should install the package and all required dependencies!
@@ -56,7 +56,8 @@ While still verifying that the installation is fine, you can do the following:
 
 .. code::
 
-  $ python setup.py test
+  $ python -m pip install '.[testing]'
+  $ python -m pytest
 
 
 2. Try the individual modules

@@ -1,5 +1,5 @@
 language: python
 install:
-  - pip install .
+  - pip install ".[testing]"
 script:
-  - python setup.py test
+  - python -m pytest
