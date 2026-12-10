@@ -16,6 +16,49 @@ import numpy.polynomial.polynomial as poly
 
 import pdb
 
+
+def test_tearsheet_subplot_order_with_colorbars_and_multiple_pages(monkeypatch, tmp_path):
+    indices = []
+    pages = []
+
+    class Analyzer:
+        def __init__(self, slots):
+            self.slots = slots
+
+        def make_plot(self, fig, index, subplotkwargs):
+            indices.append(index)
+            for offset in range(self.slots):
+                ax = fig.add_subplot(index + offset)
+                image = ax.imshow(numpy.ones((2, 2)))
+                cax = analyze.make_axes_locatable(ax).append_axes("right", size="10%", pad=0.05)
+                fig.colorbar(image, cax=cax)
+            return fig
+
+    class Pdf:
+        def __init__(self, filename):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def savefig(self, fig):
+            pages.append(fig)
+
+    monkeypatch.setattr(analyze, "PdfPages", Pdf)
+    monkeypatch.setitem(aosat_cfg.CFG_SETTINGS, "ts_basefilename", str(tmp_path / "report"))
+    monkeypatch.setitem(aosat_cfg.CFG_SETTINGS, "ts_title", "test")
+    monkeypatch.setitem(aosat_cfg.CFG_SETTINGS, "an_lambda", 1e-6)
+
+    analyze.makeTearsheetFigure([Analyzer(1), Analyzer(2), Analyzer(1),
+                                 Analyzer(1), Analyzer(1), Analyzer(1)])
+
+    assert indices == [322, 323, 325, 326, 321, 322]
+    assert len(pages) == 2
+
+
 @pytest.mark.parametrize("mask_scale", [None, 0.5])
 def test_power_spectrum(mask_scale):
     frame = np.zeros((4, 4))

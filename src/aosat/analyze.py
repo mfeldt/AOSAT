@@ -217,7 +217,11 @@ def makeTearsheetFigure(analyzers):
             f = analyzers[plots_done-1].make_plot(fig=f,index=index,subplotkwargs=skwa)
 
             plots_done +=1
-            pidx = len([ff for ff in f.get_children() if isinstance(ff,mp.axes._axes.Axes)])
+            # Colorbar axes appended to a subplot do not occupy another slot.
+            pidx = sum(
+                getattr(ax, "get_subplotspec", lambda: None)() is not None
+                for ax in f.get_axes()
+            )
         sizeTearsheetLabels(f)
         f.suptitle(r'AOSAT Simulation Tear Sheet - %s @ %s$\mu$m' % (aosat_cfg.CFG_SETTINGS['ts_title'],aosat_cfg.CFG_SETTINGS['an_lambda']*1e6),y=1.0)
         plt.tight_layout()
