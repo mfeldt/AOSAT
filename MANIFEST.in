@@ -1,4 +1,13 @@
 include LICENSE.txt
 include README.md
-recursive-include src/aosat/examples *
+# Clear cached file lists before selecting the distributed examples.
+prune src/aosat/examples
+include src/aosat/examples/*.py
+include src/aosat/examples/*.setup
+include src/aosat/examples/frag_pupil.fits
+include src/aosat/examples/ExampleAnalyze/yao_pupil.fits
+include src/aosat/examples/ExampleAnalyze/yao_rwf40?.fits
+include src/aosat/examples/ExampleClosedLoop/metis_370P_35L_rwf80?.fits
+include src/aosat/examples/ExampleOpenLoop/metis_370P_35L_rwf80?.fits
+include src/aosat/examples/ExampleFrameserver/*.fits
 recursive-include src/aosat/img *.png

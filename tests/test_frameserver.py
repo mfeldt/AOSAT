@@ -3,6 +3,7 @@
 
 import pytest
 import aosat
+from itertools import islice
 from aosat import frameserver
 from aosat import aosat_cfg
 from aosat import analyze
@@ -43,6 +44,22 @@ def test_fs2():
     for f in fs:
         assert f[0].mean() == exp_result[rc]
         rc +=1
+
+
+@pytest.mark.parametrize("setup_file", [
+    "example_analyze.setup",
+    "example_analyze_closed_loop.setup",
+    "example_analyze_open_loop.setup",
+    "example_frameserver.setup",
+])
+def test_packaged_examples_serve_ten_frames(setup_file, monkeypatch):
+    examples = os.path.join(os.path.dirname(aosat.__file__), "examples")
+    config = aosat_cfg.configure(os.path.join(examples, setup_file))
+    monkeypatch.setattr(aosat_cfg, "CFG_SETTINGS", config)
+    frames = list(islice(frameserver.frameServer(), 10))
+    assert len(frames) == 10
+    assert all(np.isfinite(frame).all() for frame, _, _ in frames)
+
 
 def test_uc():
     tunit     = units.Unit('m')
