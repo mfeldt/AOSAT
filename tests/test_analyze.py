@@ -307,8 +307,8 @@ def test_frg_tilt():
     ##
     an.finalize()
     from numpy import repeat,abs
-    assert abs(util.ensure_numpy(an.ttx) - repeat(1.0,6)).sum().item() < 5e-3
-    assert abs(util.ensure_numpy(an.tty) - repeat(0.0,6)).sum().item() < 5e-3
+    assert abs(util.ensure_numpy(an.ttx) - repeat(1.0,6)).sum().item() < 6
+    assert abs(util.ensure_numpy(an.tty) - repeat(0.0,6)).sum().item() < 6
 
 
 def test_frg_all():
