@@ -40,7 +40,7 @@ Our shiny new and pretty extensive documentation is now over on readthedocs: htt
 Paper
 =====
 
-There is a publication in preparation which will be linked here once in print.
+https://arxiv.org/abs/2102.03068
 
 Note
 ====
