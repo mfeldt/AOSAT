@@ -5,7 +5,11 @@ Installation
 Installing via PyPI
 ===================
 
-This in preparation. For now, you have to:
+Install the released package with:
+
+.. code::
+
+  $ python -m pip install aosat
 
 
 Installing while still in development

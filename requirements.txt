@@ -20,4 +20,3 @@ matplotlib
 pandas
 statsmodels
 scikit-image
-statsmodels

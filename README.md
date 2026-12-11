@@ -9,6 +9,21 @@ Description
 
 Extensive analysis of sets of residual wavefront phasescreens as output by many adaptive optics simulation tools
 
+Installation
+============
+
+Install the released package from PyPI:
+
+```bash
+python -m pip install aosat
+```
+
+For a checkout of the repository:
+
+```bash
+python -m pip install .
+```
+
 Documentation
 =============
 
