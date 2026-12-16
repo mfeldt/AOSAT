@@ -25,8 +25,8 @@ Next, install aosat with:
   $ python -m pip install aosat
 
 
-Installing while still in development
-=====================================
+Installing development version
+==============================
 
 1. Make a new empty directory, e.g. like this:
 
