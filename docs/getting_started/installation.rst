@@ -11,7 +11,7 @@ If you have an NVIDIA GPU and driver running and cuda installed, make sure to ma
 
   $ conda create --name aosat # Due to licensing issues, make sure to use miniforge instead of the regular conda. 
 
-Then install cupy
+If not yet present in your environment, install cupy
 
 .. code::
 
