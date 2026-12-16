@@ -5,6 +5,19 @@ Installation
 Installing via PyPI
 ===================
 
+If you have an NVIDIA GPU and driver running and cuda installed, make sure to make use of cupy! A very good idea is to switch to the conda environment where you want to use aosat. If you don't have one yet, create one like so:
+
+.. code::
+
+  $ conda create --name aosat # Due to licensing issues, make sure to use miniforge instead of the regular conda. 
+
+Then install cupy
+
+.. code::
+
+  $ conda install cupy
+
+
 Install the released package with:
 
 .. code::
