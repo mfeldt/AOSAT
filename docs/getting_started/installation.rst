@@ -18,7 +18,7 @@ Then install cupy
   $ conda install cupy
 
 
-Install the released package with:
+Next, install aosat with:
 
 .. code::
 
